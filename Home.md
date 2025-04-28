@@ -136,7 +136,38 @@ OnCast: # 플레이어가 스킬을 시전했을 때(/cast Fireball) 발동되�
         variable: "finalDamage"
         expression: "baseDamage * damageMultiplier + bonusDamage" # baseDamage, damageMultiplier, bonusDamage 변수 사용
     ```
-*   **(주의) 문자열 내 변수 치환:** 현재 `TargetBehaviour.SendMessage` 등에서 `message: "Player health: {var:playerHealth}"` 와 같은 형태의 문자열 내 변수 치환 기능은 **지원되지 않습니다.** 변수 값을 메시지로 보내려면 별도의 로직(예: 여러 메시지 전송)이 필요합니다.
+
+## 문자열 내 값 삽입 (플레이스홀더)
+
+`TargetBehaviour.SendMessage`와 같이 문자열을 사용하는 일부 액션에서는 문자열 내에 변수 값이나 셀렉터 값을 직접 삽입하여 동적인 내용을 만들 수 있습니다. 다음과 같은 플레이스홀더 형식을 사용합니다.
+
+*   `{var:변수이름}`: 지정된 이름의 변수 값을 문자열로 변환하여 삽입합니다.
+*   `{sel:셀렉터.속성}`: 지정된 셀렉터와 속성을 평가하여 그 값을 문자열로 변환하여 삽입합니다.
+
+**예시:**
+
+```yaml
+- Variable.SetVariable: { name: "kills", value: 10 }
+- Target.SetSelf: {}
+- TargetBehaviour.SendMessage:
+    target: "@Caster"
+    message: "&aYour Stats: &fHP: {sel:@Caster.Health}/{sel:@Caster.MaxHealth}, Kills: {var:kills}"
+    # 예상 출력 (체력이 15/20 이고 kills 변수가 10일 때):
+    # Your Stats: HP: 15/20, Kills: 10
+
+- Variable.GetLocation: { target: "@Target", variable: "enemyPos" }
+- TargetBehaviour.SendMessage:
+    target: "@Caster"
+    message: "&eTarget spotted at: {var:enemyPos}"
+    # 예상 출력 (enemyPos 변수가 Location 객체일 때):
+    # Target spotted at: world, 123.5, 65.0, 45.2
+```
+
+**주의사항:**
+
+*   플레이스홀더 안의 변수명이나 셀렉터 문자열에는 공백이 포함될 수 없습니다.
+*   변수나 셀렉터를 찾을 수 없는 경우, 기본적으로 플레이스홀더 문자열(`{var:nonExistentVar}`)이 그대로 남거나 빈 문자열로 대체될 수 있습니다. (정확한 동작은 플러그인 설정이나 버전에 따라 다를 수 있음)
+*   현재 모든 액션의 모든 문자열 파라미터에서 이 기능이 지원되는 것은 아닙니다. 주로 메시지, 명령어 관련 액션에서 지원됩니다. (지원 여부는 각 액션 설명 참조)
 
 ## 표현식 (Expressions) - `variable.calculate`
 
